@@ -74,18 +74,18 @@ impl RipApp {
 
         cx.spawn(async move |this, cx| {
             let source = match source_dialog.await {
-                Ok(Ok(Some(paths))) => match paths.into_iter().next() {
+                Ok(Some(paths)) => match paths.into_iter().next() {
                     Some(path) => path,
                     None => {
                         let _ = this.update(cx, |view, cx| view.set_ready(cx));
                         return;
                     }
                 },
-                Ok(Ok(None)) => {
+                Ok(None) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
                 }
-                Ok(Err(error)) => {
+                Err(error) => {
                     let message = format!("The file picker could not be opened: {error}");
                     let _ = this.update(cx, |view, cx| view.set_error(message, cx));
                     return;
@@ -122,8 +122,8 @@ impl RipApp {
             };
 
             let mut destination = match save_dialog.await {
-                Ok(Ok(Some(path))) => path,
-                Ok(Ok(None)) | Err(_) => {
+                Ok(Some(path)) => path,
+                Ok(None) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
                 }
@@ -205,14 +205,14 @@ impl RipApp {
 
         cx.spawn(async move |this, cx| {
             let archive = match archive_dialog.await {
-                Ok(Ok(Some(paths))) => match paths.into_iter().next() {
+                Ok(Some(paths)) => match paths.into_iter().next() {
                     Some(path) => path,
                     None => {
                         let _ = this.update(cx, |view, cx| view.set_ready(cx));
                         return;
                     }
                 },
-                Ok(Ok(None)) | Err(_) => {
+                Ok(None) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
                 }
@@ -251,18 +251,18 @@ impl RipApp {
                     };
 
                     let destination = match output_dialog.await {
-                        Ok(Ok(Some(paths))) => match paths.into_iter().next() {
+                        Ok(Some(paths)) => match paths.into_iter().next() {
                             Some(path) => path,
                             None => {
                                 let _ = this.update(cx, |view, cx| view.set_ready(cx));
                                 return;
                             }
                         },
-                        Ok(Ok(None)) | Err(_) => {
+                        Ok(None) => {
                             let _ = this.update(cx, |view, cx| view.set_ready(cx));
                             return;
                         }
-                        Ok(Err(error)) => {
+                        Err(error) => {
                             let message =
                                 format!("The destination folder picker failed: {error}");
                             let _ = this.update(cx, |view, cx| view.set_error(message, cx));
