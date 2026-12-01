@@ -9,6 +9,12 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(
+    RIP_BUILD_QT_GUI
+    "Build the legacy Qt 6 graphical interface"
+    ON
+)
+
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
@@ -18,14 +24,16 @@ endif()
 
 find_package(Threads REQUIRED)
 
-find_package(Qt6 REQUIRED COMPONENTS
-    Core
-    Gui
-    Widgets
-    WebChannel
-    WebEngineCore
-    WebEngineWidgets
-)
+if(RIP_BUILD_QT_GUI)
+    find_package(Qt6 REQUIRED COMPONENTS
+        Core
+        Gui
+        Widgets
+        WebChannel
+        WebEngineCore
+        WebEngineWidgets
+    )
+endif()
 
 
 # --------------------------------------------------------------------------
@@ -102,6 +110,8 @@ else()
         -Wpedantic
     )
 endif()
+
+if(RIP_BUILD_QT_GUI)
 
 # RIP Qt6 GUI
 
@@ -187,6 +197,8 @@ add_custom_command(
         "${CMAKE_CURRENT_SOURCE_DIR}/gui/dist"
         "$<TARGET_FILE_DIR:rip-gui>/gui"
 )
+
+endif()
 
 add_executable(
     rip-compression-test
@@ -359,18 +371,23 @@ endif()
 if(WIN32)
 
     install(
-        TARGETS
-            rip
-            rip-gui
+        TARGETS rip
         RUNTIME DESTINATION .
     )
 
-    install(
-        DIRECTORY
-            "${CMAKE_CURRENT_SOURCE_DIR}/gui/dist/"
-        DESTINATION
-            gui
-    )
+    if(RIP_BUILD_QT_GUI)
+        install(
+            TARGETS rip-gui
+            RUNTIME DESTINATION .
+        )
+
+        install(
+            DIRECTORY
+                "${CMAKE_CURRENT_SOURCE_DIR}/gui/dist/"
+            DESTINATION
+                gui
+        )
+    endif()
 
     set(RIP_RELEASE_VERSION "${PROJECT_VERSION}")
 
@@ -427,39 +444,41 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         RUNTIME DESTINATION bin
     )
 
-    install(
-        TARGETS rip-gui
-        RUNTIME DESTINATION lib/rip
-    )
+    if(RIP_BUILD_QT_GUI)
+        install(
+            TARGETS rip-gui
+            RUNTIME DESTINATION lib/rip
+        )
 
-    install(
-        DIRECTORY
-            "${CMAKE_CURRENT_SOURCE_DIR}/gui/dist/"
-        DESTINATION
-            lib/rip/gui
-    )
+        install(
+            DIRECTORY
+                "${CMAKE_CURRENT_SOURCE_DIR}/gui/dist/"
+            DESTINATION
+                lib/rip/gui
+        )
 
-    install(
-        PROGRAMS
-            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/rip-gui"
-        DESTINATION
-            bin
-    )
+        install(
+            PROGRAMS
+                "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/rip-gui"
+            DESTINATION
+                bin
+        )
 
-    install(
-        FILES
-            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/rip.desktop"
-        DESTINATION
-            share/applications
-    )
+        install(
+            FILES
+                "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/rip.desktop"
+            DESTINATION
+                share/applications
+        )
 
-    install(
-        FILES
-            "${CMAKE_CURRENT_SOURCE_DIR}/branding/rip-mark.svg"
-        DESTINATION
-            share/icons/hicolor/scalable/apps
-        RENAME rip.svg
-    )
+        install(
+            FILES
+                "${CMAKE_CURRENT_SOURCE_DIR}/branding/rip-mark.svg"
+            DESTINATION
+                share/icons/hicolor/scalable/apps
+            RENAME rip.svg
+        )
+    endif()
 
     set(RIP_RELEASE_VERSION "${PROJECT_VERSION}")
 
