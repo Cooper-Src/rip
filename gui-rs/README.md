@@ -97,3 +97,5 @@ breaking changes; update both pinned crates together and run the GUI CI checks.
 Upstream GPUI documentation: https://github.com/zed-industries/zed/tree/main/crates/gpui
 
 The Rust GUI and Qt-free C++ backend are checked by `.github/workflows/rust-gui.yml` on Linux x64, Linux ARM64, and Windows.
+
+The GPUI CI runs on both Linux x64 and ARM64, plus Windows.
