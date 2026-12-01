@@ -15,7 +15,6 @@ on:
       - "src/main.cpp"
       - "src/token_codec.cpp"
       - "src/token_huffman.cpp"
-      - ".github/workflows/rust-gui.yml"
   pull_request:
     paths:
       - "gui-rs/**"
@@ -27,7 +26,6 @@ on:
       - "src/main.cpp"
       - "src/token_codec.cpp"
       - "src/token_huffman.cpp"
-      - ".github/workflows/rust-gui.yml"
 
 permissions:
   contents: read
