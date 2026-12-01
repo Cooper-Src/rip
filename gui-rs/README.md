@@ -95,3 +95,5 @@ not published or maintained by Zed. GPUI is still evolving and can introduce
 breaking changes; update both pinned crates together and run the GUI CI checks.
 
 Upstream GPUI documentation: https://github.com/zed-industries/zed/tree/main/crates/gpui
+
+The Rust GUI and Qt-free C++ backend are checked by `.github/workflows/rust-gui.yml` on Linux x64, Linux ARM64, and Windows.
