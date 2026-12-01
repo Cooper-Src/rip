@@ -178,6 +178,9 @@ jobs:
           ./build/rip-compression-test
           cmake --build build --target package
 
+      - name: Normalize Debian Qt dependencies for supported Ubuntu releases
+        run: python3 packaging/linux/normalize_deb_dependencies.py build/rip_*.deb
+
       - name: Verify all Linux package formats
         shell: bash
         run: |
@@ -187,6 +190,7 @@ jobs:
           tarball="$(find build -maxdepth 1 -name 'rip-*-linux-*.tar.gz' -print -quit)"
           test -n "$deb" && test -n "$rpm_pkg" && test -n "$tarball"
           dpkg-deb --info "$deb"
+          python3 packaging/linux/normalize_deb_dependencies.py --check "$deb"
           dpkg-deb -f "$deb" Depends | grep -F 'libqt6webenginecore6'
           dpkg-deb --contents "$deb" | grep -F './usr/bin/rip'
           dpkg-deb --contents "$deb" | grep -F './usr/share/applications/rip.desktop'
