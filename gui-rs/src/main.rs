@@ -1,7 +1,7 @@
 mod app;
 mod backend;
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{App, AppContext, Bounds, WindowBounds, WindowOptions, px, size};
 use gpui_platform::application;
 
 fn main() {
