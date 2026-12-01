@@ -99,3 +99,5 @@ Upstream GPUI documentation: https://github.com/zed-industries/zed/tree/main/cra
 The Rust GUI and Qt-free C++ backend are checked by `.github/workflows/rust-gui.yml` on Linux x64, Linux ARM64, and Windows.
 
 The GPUI CI runs on both Linux x64 and ARM64, plus Windows.
+
+The GUI disables additional archive actions while a backend operation is active to avoid overlapping writes to the same archive.
