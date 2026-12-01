@@ -49,7 +49,24 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 
+# zlib-ng is statically linked into RIP. Keep its build targets available,
+# but do not let its own install() rules add development files (zlib.h,
+# zconf.h, libz.a, CMake package files) to RIP's application packages.
+set(_RIP_HAD_SKIP_INSTALL_ALL DEFINED)
+if(DEFINED SKIP_INSTALL_ALL)
+    set(_RIP_SAVED_SKIP_INSTALL_ALL "${SKIP_INSTALL_ALL}")
+else()
+    set(_RIP_HAD_SKIP_INSTALL_ALL NOT_DEFINED)
+endif()
+set(SKIP_INSTALL_ALL ON)
 FetchContent_MakeAvailable(zlib-ng)
+if(_RIP_HAD_SKIP_INSTALL_ALL STREQUAL "DEFINED")
+    set(SKIP_INSTALL_ALL "${_RIP_SAVED_SKIP_INSTALL_ALL}")
+else()
+    unset(SKIP_INSTALL_ALL)
+endif()
+unset(_RIP_HAD_SKIP_INSTALL_ALL)
+unset(_RIP_SAVED_SKIP_INSTALL_ALL)
 
 # RIP
 
