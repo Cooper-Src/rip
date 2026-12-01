@@ -1,0 +1,92 @@
+name: Rust GPUI GUI
+
+on:
+  push:
+    branches:
+      - main
+      - v2/rust-gpui
+    paths:
+      - "gui-rs/**"
+      - "CMakeLists.txt"
+      - "include/rip/**"
+      - "src/archive.cpp"
+      - "src/compression.cpp"
+      - "src/crc32.cpp"
+      - "src/main.cpp"
+      - "src/token_codec.cpp"
+      - "src/token_huffman.cpp"
+  pull_request:
+    paths:
+      - "gui-rs/**"
+      - "CMakeLists.txt"
+      - "include/rip/**"
+      - "src/archive.cpp"
+      - "src/compression.cpp"
+      - "src/crc32.cpp"
+      - "src/main.cpp"
+      - "src/token_codec.cpp"
+      - "src/token_huffman.cpp"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Rust GUI (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - windows-latest
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install GPUI Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang cmake pkg-config \
+            libasound2-dev libfontconfig-dev libgit2-dev libglib2.0-dev \
+            libssl-dev libva-dev libvulkan1 libvulkan-dev libwayland-dev \
+            libx11-xcb-dev libxkbcommon-x11-dev libzstd-dev
+
+      - name: Build and smoke-test the Qt-free C++ backend
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-v2-backend \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DRIP_BUILD_QT_GUI=OFF
+          cmake --build build-v2-backend --target rip --parallel 2
+
+          mkdir -p build-v2-backend/smoke-input/one build-v2-backend/smoke-input/two
+          printf '%s\n' 'RIP v2 backend smoke test' 'shared text' > build-v2-backend/smoke-input/one/first.txt
+          printf '%s\n' 'RIP v2 backend smoke test' 'shared text' > build-v2-backend/smoke-input/two/second.txt
+
+          ./build-v2-backend/rip create build-v2-backend/smoke.rip build-v2-backend/smoke-input
+          ./build-v2-backend/rip list build-v2-backend/smoke.rip
+          ./build-v2-backend/rip test build-v2-backend/smoke.rip
+          ./build-v2-backend/rip extract build-v2-backend/smoke.rip build-v2-backend/smoke-output
+
+          cmp build-v2-backend/smoke-input/one/first.txt build-v2-backend/smoke-output/one/first.txt
+          cmp build-v2-backend/smoke-input/two/second.txt build-v2-backend/smoke-output/two/second.txt
+
+      - name: Set up stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gui-rs
+
+      - name: Check GUI
+        run: cargo check --manifest-path gui-rs/Cargo.toml --all-targets
