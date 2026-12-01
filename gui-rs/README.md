@@ -46,10 +46,23 @@ rustup toolchain install stable
 rustup default stable
 ```
 
-Build and launch the GUI:
+Build the C++ CLI backend without the legacy Qt GUI:
 
 ```bash
-cargo run --manifest-path gui-rs/Cargo.toml
+cmake -S . -B build-v2-backend \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DRIP_BUILD_QT_GUI=OFF
+cmake --build build-v2-backend --target rip --parallel
+```
+
+The CMake option defaults to `ON`, so existing v1 Qt builds are unchanged.
+Setting it to `OFF` skips the Qt GUI target and its Qt development dependency.
+
+Build and launch the Rust GUI against that backend:
+
+```bash
+RIP_BACKEND_PATH="$PWD/build-v2-backend/rip" \
+  cargo run --manifest-path gui-rs/Cargo.toml
 ```
 
 The window needs a working graphical session (Wayland or X11) and a working
