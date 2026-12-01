@@ -1,6 +1,6 @@
 use std::{
     ffi::OsString,
-    path::{Path, PathBuf},
+    path::Path,
     thread,
 };
 
@@ -430,6 +430,7 @@ impl Render for RipApp {
                         div()
                             .flex()
                             .flex_col()
+                            .flex_1()
                             .gap(px(7.0))
                             .child(
                                 div()
@@ -477,7 +478,6 @@ impl Render for RipApp {
                                     .child("↧  Extract archive"),
                             ),
                     )
-                    .flex_1()
                     .child(
                         div()
                             .flex()
