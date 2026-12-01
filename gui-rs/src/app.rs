@@ -74,18 +74,18 @@ impl RipApp {
 
         cx.spawn(async move |this, cx| {
             let source = match source_dialog.await {
-                Ok(Some(paths)) => match paths.into_iter().next() {
+                Ok(Ok(Some(paths))) => match paths.into_iter().next() {
                     Some(path) => path,
                     None => {
                         let _ = this.update(cx, |view, cx| view.set_ready(cx));
                         return;
                     }
                 },
-                Ok(None) => {
+                Ok(Ok(None)) | Err(_) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
-                },
-                Err(error) => {
+                }
+                Ok(Err(error)) => {
                     let message = format!("The file picker could not be opened: {error}");
                     let _ = this.update(cx, |view, cx| view.set_error(message, cx));
                     return;
@@ -118,12 +118,12 @@ impl RipApp {
             };
 
             let mut destination = match save_dialog.await {
-                Ok(Some(path)) => path,
-                Ok(None) => {
+                Ok(Ok(Some(path))) => path,
+                Ok(Ok(None)) | Err(_) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
-                },
-                Err(error) => {
+                }
+                Ok(Err(error)) => {
                     let message = format!("The save dialog failed: {error}");
                     let _ = this.update(cx, |view, cx| view.set_error(message, cx));
                     return;
@@ -201,18 +201,18 @@ impl RipApp {
 
         cx.spawn(async move |this, cx| {
             let archive = match archive_dialog.await {
-                Ok(Some(paths)) => match paths.into_iter().next() {
+                Ok(Ok(Some(paths))) => match paths.into_iter().next() {
                     Some(path) => path,
                     None => {
                         let _ = this.update(cx, |view, cx| view.set_ready(cx));
                         return;
                     }
                 },
-                Ok(None) => {
+                Ok(Ok(None)) | Err(_) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
-                },
-                Err(error) => {
+                }
+                Ok(Err(error)) => {
                     let message = format!("The archive picker could not be opened: {error}");
                     let _ = this.update(cx, |view, cx| view.set_error(message, cx));
                     return;
@@ -247,18 +247,18 @@ impl RipApp {
                     };
 
                     let destination = match output_dialog.await {
-                        Ok(Some(paths)) => match paths.into_iter().next() {
+                        Ok(Ok(Some(paths))) => match paths.into_iter().next() {
                             Some(path) => path,
                             None => {
                                 let _ = this.update(cx, |view, cx| view.set_ready(cx));
                                 return;
                             }
                         },
-                        Ok(None) => {
+                        Ok(Ok(None)) | Err(_) => {
                             let _ = this.update(cx, |view, cx| view.set_ready(cx));
                             return;
-                        },
-                        Err(error) => {
+                        }
+                        Ok(Err(error)) => {
                             let message =
                                 format!("The destination folder picker failed: {error}");
                             let _ = this.update(cx, |view, cx| view.set_error(message, cx));
@@ -707,7 +707,6 @@ impl Render for RipApp {
                             .child(
                                 div()
                                     .flex_1()
-                                    .overflow_y_scroll()
                                     .rounded_md()
                                     .bg(rgb(0x0B0E14))
                                     .p(px(14.0))
