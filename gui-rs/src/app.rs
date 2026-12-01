@@ -84,14 +84,10 @@ impl RipApp {
                 Ok(None) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
-                }
+                },
                 Err(error) => {
                     let message = format!("The file picker could not be opened: {error}");
                     let _ = this.update(cx, |view, cx| view.set_error(message, cx));
-                    return;
-                }
-                Err(_) => {
-                    let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
                 }
             };
@@ -126,8 +122,8 @@ impl RipApp {
                 Ok(None) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
-                }
-                Ok(Err(error)) => {
+                },
+                Err(error) => {
                     let message = format!("The save dialog failed: {error}");
                     let _ = this.update(cx, |view, cx| view.set_error(message, cx));
                     return;
@@ -215,8 +211,8 @@ impl RipApp {
                 Ok(None) => {
                     let _ = this.update(cx, |view, cx| view.set_ready(cx));
                     return;
-                }
-                Ok(Err(error)) => {
+                },
+                Err(error) => {
                     let message = format!("The archive picker could not be opened: {error}");
                     let _ = this.update(cx, |view, cx| view.set_error(message, cx));
                     return;
@@ -261,7 +257,7 @@ impl RipApp {
                         Ok(None) => {
                             let _ = this.update(cx, |view, cx| view.set_ready(cx));
                             return;
-                        }
+                        },
                         Err(error) => {
                             let message =
                                 format!("The destination folder picker failed: {error}");
