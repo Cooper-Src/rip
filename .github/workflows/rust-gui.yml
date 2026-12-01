@@ -19,6 +19,14 @@ on:
   pull_request:
     paths:
       - "gui-rs/**"
+      - "CMakeLists.txt"
+      - "include/rip/**"
+      - "src/archive.cpp"
+      - "src/compression.cpp"
+      - "src/crc32.cpp"
+      - "src/main.cpp"
+      - "src/token_codec.cpp"
+      - "src/token_huffman.cpp"
       - ".github/workflows/rust-gui.yml"
 
 permissions:
@@ -69,8 +77,8 @@ jobs:
           ./build-v2-backend/rip test build-v2-backend/smoke.rip
           ./build-v2-backend/rip extract build-v2-backend/smoke.rip build-v2-backend/smoke-output
 
-          cmp build-v2-backend/smoke-input/one/first.txt build-v2-backend/smoke-output/smoke-input/one/first.txt
-          cmp build-v2-backend/smoke-input/two/second.txt build-v2-backend/smoke-output/smoke-input/two/second.txt
+          cmp build-v2-backend/smoke-input/one/first.txt build-v2-backend/smoke-output/one/first.txt
+          cmp build-v2-backend/smoke-input/two/second.txt build-v2-backend/smoke-output/two/second.txt
 
       - name: Set up stable Rust
         uses: dtolnay/rust-toolchain@stable
