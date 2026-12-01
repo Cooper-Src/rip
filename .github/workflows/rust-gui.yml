@@ -69,8 +69,8 @@ jobs:
           cmake --build build-v2-backend --target rip --parallel 2
 
           mkdir -p build-v2-backend/smoke-input/one build-v2-backend/smoke-input/two
-          printf '%s\\n' 'RIP v2 backend smoke test' 'shared text' > build-v2-backend/smoke-input/one/first.txt
-          printf '%s\\n' 'RIP v2 backend smoke test' 'shared text' > build-v2-backend/smoke-input/two/second.txt
+          printf '%s\n' 'RIP v2 backend smoke test' 'shared text' > build-v2-backend/smoke-input/one/first.txt
+          printf '%s\n' 'RIP v2 backend smoke test' 'shared text' > build-v2-backend/smoke-input/two/second.txt
 
           ./build-v2-backend/rip create build-v2-backend/smoke.rip build-v2-backend/smoke-input
           ./build-v2-backend/rip list build-v2-backend/smoke.rip
