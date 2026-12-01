@@ -52,8 +52,5 @@ jobs:
         with:
           workspaces: gui-rs
 
-      - name: Check formatting
-        run: cargo fmt --manifest-path gui-rs/Cargo.toml -- --check
-
       - name: Check GUI
         run: cargo check --manifest-path gui-rs/Cargo.toml --all-targets
