@@ -17,7 +17,7 @@ import stat
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 PACKAGE_ALTERNATIVES = {
     "libqt6gui6t64": "libqt6gui6",
@@ -131,6 +131,47 @@ def check_compatibility(depends: str) -> None:
             )
 
 
+def check_runtime_payload(package: Path) -> None:
+    """Reject zlib-ng development files in the end-user application package."""
+    contents = run(
+        ["dpkg-deb", "--contents", str(package)],
+        capture_output=True,
+    )
+    forbidden: list[str] = []
+
+    for line in contents.splitlines():
+        fields = line.split()
+        if not fields:
+            continue
+
+        package_path = PurePosixPath(fields[-1])
+        parts = package_path.parts
+        name = package_path.name
+        is_zlib_header = (
+            "include" in parts
+            and name in {"zconf.h", "zlib.h", "zlib_name_mangling.h"}
+        )
+        is_zlib_static_library = name == "libz.a"
+        is_zlib_pkgconfig = name == "zlib.pc" and "pkgconfig" in parts
+        is_zlib_cmake_package = "cmake" in parts and "ZLIB" in parts
+
+        if (
+            is_zlib_header
+            or is_zlib_static_library
+            or is_zlib_pkgconfig
+            or is_zlib_cmake_package
+        ):
+            forbidden.append(str(package_path))
+
+    if forbidden:
+        raise ValueError(
+            "Package contains zlib-ng development files that do not belong "
+            "in the RIP application package: "
+            + ", ".join(forbidden)
+            + ". Keep zlib-ng statically linked and disable its install rules."
+        )
+
+
 def normalize_package(package: Path, *, check_only: bool) -> bool:
     if not package.is_file() or package.suffix != ".deb":
         raise ValueError(f"Not a Debian package file: {package}")
@@ -140,6 +181,8 @@ def normalize_package(package: Path, *, check_only: bool) -> bool:
         capture_output=True,
     )
     depends = re.sub(r"\n[ \t]+", " ", depends)
+
+    check_runtime_payload(package)
 
     if check_only:
         check_compatibility(depends)
