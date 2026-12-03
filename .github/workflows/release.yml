@@ -319,6 +319,9 @@ jobs:
       - name: Package
         run: cmake --build build --target package
 
+      - name: Normalize Debian Qt dependencies for supported Ubuntu releases
+        run: python3 packaging/linux/normalize_deb_dependencies.py build/rip_*.deb
+
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
